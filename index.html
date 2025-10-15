@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>X.509 Certificate Simulation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <h1>🔐 Understanding X.509 Certificates</h1>
+        <p class="subtitle">Interactive visualization of certificate generation, signing, and verification</p>
+    </header>
+
+    <!-- Theory Section -->
+    <section class="theory-section">
+        <h2 class="theory-title">📖 Theory Overview</h2>
+        
+        <div class="accordion">
+            <div class="accordion-item">
+                <button class="accordion-header">
+                    <span>1️⃣ What is X.509?</span>
+                    <span class="accordion-icon">+</span>
+                </button>
+                <div class="accordion-content">
+                    <p>X.509 is an ITU-T standard that defines the format of public key certificates. It's used in SSL/TLS, digital signatures, and authentication. X.509 certificates are digital documents that bind an identity to a public key using a digital signature.</p>
+                    <ul>
+                        <li>Standardized by ITU-T (International Telecommunication Union)</li>
+                        <li>Widely used in HTTPS, email security, code signing</li>
+                        <li>Part of the X.500 directory services standards</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-header">
+                    <span>2️⃣ Structure of X.509 Certificate</span>
+                    <span class="accordion-icon">+</span>
+                </button>
+                <div class="accordion-content">
+                    <p>An X.509 certificate contains the following fields:</p>
+                    <ul>
+                        <li><strong>Version:</strong> Certificate format version (v1, v2, v3)</li>
+                        <li><strong>Serial Number:</strong> Unique identifier assigned by CA</li>
+                        <li><strong>Signature Algorithm:</strong> Algorithm used to sign the certificate</li>
+                        <li><strong>Issuer:</strong> Identity of the Certificate Authority</li>
+                        <li><strong>Validity:</strong> Not Before and Not After dates</li>
+                        <li><strong>Subject:</strong> Entity the certificate represents</li>
+                        <li><strong>Subject Public Key Info:</strong> Public key and algorithm</li>
+                        <li><strong>Extensions:</strong> Additional attributes (v3 only)</li>
+                        <li><strong>Signature:</strong> CA's digital signature</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-header">
+                    <span>3️⃣ Certificate Versions</span>
+                    <span class="accordion-icon">+</span>
+                </button>
+                <div class="accordion-content">
+                    <p><strong>Version 1 (v1):</strong> The original version with basic fields only. Rarely used today.</p>
+                    <p><strong>Version 2 (v2):</strong> Adds unique identifier fields for issuer and subject. Also rarely used.</p>
+                    <p><strong>Version 3 (v3):</strong> Most commonly used. Adds extensions field allowing additional attributes like:</p>
+                    <ul>
+                        <li>Key Usage (encryption, signing, etc.)</li>
+                        <li>Subject Alternative Names (DNS names, IPs)</li>
+                        <li>Certificate Policies</li>
+                        <li>Authority Key Identifier</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-header">
+                    <span>4️⃣ Chain of Trust</span>
+                    <span class="accordion-icon">+</span>
+                </button>
+                <div class="accordion-content">
+                    <p>X.509 certificates work in a hierarchical trust model:</p>
+                    <div class="trust-chain">
+                        <div class="trust-level">
+                            <strong>👑 Root CA</strong>
+                            <p>Self-signed, trusted by operating systems and browsers</p>
+                        </div>
+                        <div class="trust-arrow">↓</div>
+                        <div class="trust-level">
+                            <strong>🏛️ Intermediate CA</strong>
+                            <p>Signed by Root CA, issues end-entity certificates</p>
+                        </div>
+                        <div class="trust-arrow">↓</div>
+                        <div class="trust-level">
+                            <strong>👤 End-Entity Certificate (Alice)</strong>
+                            <p>Signed by Intermediate CA, used by applications</p>
+                        </div>
+                    </div>
+                    <p class="note"><strong>Note:</strong> Verification follows the chain upward until reaching a trusted root.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Simulation Section -->
+    <section class="simulation-section">
+        <h2 class="simulation-title">🎬 Live Certificate Simulation</h2>
+        
+        <!-- Status Display -->
+        <div class="status-box" id="statusBox">
+            <p id="statusText">Click "Start Simulation" to begin the certificate lifecycle demonstration</p>
+        </div>
+
+        <!-- Entities Container -->
+        <div class="entities-container">
+            <!-- Alice -->
+            <div class="entity" id="alice">
+                <div class="entity-icon">👩‍💻</div>
+                <div class="entity-name">Alice</div>
+                <div class="entity-role">User</div>
+                <div class="entity-keys" id="aliceKeys"></div>
+            </div>
+
+            <!-- Arrow 1: Alice to CA -->
+            <div class="arrow-container" id="arrow1">
+                <svg class="arrow" viewBox="0 0 200 100">
+                    <defs>
+                        <marker id="arrowhead1" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                            <polygon points="0 0, 10 3, 0 6" fill="#3498db" />
+                        </marker>
+                    </defs>
+                    <path d="M 10 50 L 190 50" stroke="#3498db" stroke-width="3" fill="none" marker-end="url(#arrowhead1)" class="arrow-path"/>
+                </svg>
+                <div class="arrow-label">Public Key + Identity</div>
+            </div>
+
+            <!-- Certificate Authority -->
+            <div class="entity" id="ca">
+                <div class="entity-icon">🏛️</div>
+                <div class="entity-name">Certificate Authority</div>
+                <div class="entity-role">CA</div>
+                <div class="certificate-badge" id="certBadge">📜</div>
+            </div>
+
+            <!-- Arrow 2: CA to Bob -->
+            <div class="arrow-container" id="arrow2">
+                <svg class="arrow" viewBox="0 0 200 100">
+                    <defs>
+                        <marker id="arrowhead2" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                            <polygon points="0 0, 10 3, 0 6" fill="#e74c3c" />
+                        </marker>
+                    </defs>
+                    <path d="M 10 50 L 190 50" stroke="#e74c3c" stroke-width="3" fill="none" marker-end="url(#arrowhead2)" class="arrow-path"/>
+                </svg>
+                <div class="arrow-label">Signed Certificate</div>
+            </div>
+
+            <!-- Bob -->
+            <div class="entity" id="bob">
+                <div class="entity-icon">🧑‍💻</div>
+                <div class="entity-name">Bob</div>
+                <div class="entity-role">Receiver</div>
+                <div class="verification-badge" id="verifyBadge"></div>
+            </div>
+        </div>
+
+        <!-- Success Banner -->
+        <div class="success-banner" id="successBanner">
+            <span class="success-icon">✅</span>
+            <span class="success-text">Certificate Verified Successfully! Secure communication established.</span>
+            <span class="lock-icon">🔒</span>
+        </div>
+
+        <!-- Control Buttons -->
+        <div class="controls">
+            <button class="btn btn-primary" id="startBtn">Start Simulation</button>
+            <button class="btn btn-secondary" id="resetBtn">Reset</button>
+            <button class="btn btn-info" id="showCertBtn">Show Real Certificate Example</button>
+        </div>
+    </section>
+
+    <!-- Certificate Modal -->
+    <div class="modal" id="certModal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeModal">&times;</span>
+            <h3>📜 Sample X.509 Certificate Structure</h3>
+            <pre id="certExample">{
+  "version": 3,
+  "serialNumber": "4E:46:F5:71:8E:F1:23:A9",
+  "signatureAlgorithm": "SHA256withRSA",
+  "issuer": {
+    "C": "US",
+    "O": "DigiCert Inc",
+    "CN": "DigiCert Global Root CA"
+  },
+  "validity": {
+    "notBefore": "2024-01-01T00:00:00Z",
+    "notAfter": "2026-12-31T23:59:59Z"
+  },
+  "subject": {
+    "C": "IN",
+    "ST": "Karnataka",
+    "L": "Bangalore",
+    "O": "VTU",
+    "CN": "alice@vtu.edu"
+  },
+  "subjectPublicKeyInfo": {
+    "algorithm": "RSA",
+    "keySize": 2048,
+    "publicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA..."
+  },
+  "extensions": {
+    "keyUsage": ["digitalSignature", "keyEncipherment"],
+    "extendedKeyUsage": ["serverAuth", "clientAuth"],
+    "subjectAltName": ["alice.vtu.edu", "alice@vtu.edu"]
+  },
+  "signature": "3E:A1:7B:F4:2C:D9:8A:3F:1E:6B:4A:8C:9D:2E:7F:5A..."
+}</pre>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>Created for VTU 7th Semester CNS Presentation | Computer Networks and Security</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
